@@ -1,0 +1,46 @@
+/* The wall, not the viewport height, determines the framing. Controls sit outside its rows. */
+.hero{display:block;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:auto;padding:0;background:#101515}
+.hero::after{display:none}
+.wall-stage{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;aspect-ratio:3840/1640;overflow:hidden}
+.wall-stage::after{content:"";position:absolute;inset:0;background:rgb(8 15 14 / 33%);pointer-events:none;z-index:1}
+.wall-stage .hero-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.wall-stage .hero-copy{z-index:2;pointer-events:none}
+.wall-stage .hero-arrow{z-index:3}
+.hero-foot{position:relative;inset:auto;width:100%;max-width:none;min-height:36px;background:#13201d}
+.byline .affiliation{margin:9px auto 0;color:#2b443a}
+.affiliation p{margin:0;font:500 16px/1.55 system-ui}
+.affiliation small{font:13px/1.5 system-ui;color:#52625b}
+.author-line sup{font:600 .66em/1 system-ui;color:#28604c;vertical-align:super}
+main>.chapter{background:#fff;border:0}
+.chapter .sectitle{margin-bottom:24px}
+.chapter .sectitle h2{max-width:840px;margin:0;font:500 3rem/1.05 Georgia,serif;letter-spacing:0;text-wrap:balance;color:#161b19}
+.chapter .sectitle .kicker{font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:0;color:#294d3e;margin:0 0 10px}
+.chapter .sectitle>p{font:400 16px/1.55 system-ui;color:#4e5752}
+.evidence.plate+.plate{border-top:0}
+.chapter .camera-intro .scene-bar{margin-top:0}
+.chapter .camera-intro .gallery-tools{border:0;margin:16px 0 7px}
+.selector-label{display:block;color:#53615b;font:600 12px/1.5 system-ui;margin-bottom:6px}
+#scene-options,#camera-tabs.filters{display:flex;flex-wrap:wrap;gap:6px}
+#scene-options button,#camera-tabs button{border:1px solid #a2b4aa;border-radius:100px;color:#214537;background:#fff;line-height:1.2;font-size:13px;font-weight:570;min-height:38px;padding:8px 13px;cursor:pointer;transition:background-color .14s,border-color .14s}
+#scene-options button:hover,#camera-tabs button:hover{background:#edf4ef;border-color:#527765}
+#scene-options button[aria-pressed=true],#camera-tabs button[aria-pressed=true]{background:#214e3c;color:white;border-color:#214e3c}
+#scene-options button:focus-visible,#camera-tabs button:focus-visible,.scene-transport :focus-visible{outline:3px solid #c66d30;outline-offset:2px}
+.scene-transport{display:flex;gap:12px;align-items:center;margin:0 0 19px;padding:8px 12px;background:#f4f7f4;border-block:1px solid #d1ddd4;color:#203d30;font:600 13px/1.3 system-ui}
+.scene-transport input{accent-color:#246446;min-width:40px;flex:1}
+.scene-transport output{font:12px/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+#scene-play{cursor:pointer;inline-size:36px;block-size:36px;border:0;border-radius:50%;background:#214e3c;display:grid;place-items:center;color:white;flex:none}
+#scene-play span{width:0;height:0;border-block:6px solid transparent;border-left:10px solid currentColor;margin-left:2px}
+#scene-play[data-playing=true] span{width:9px;height:13px;border:0;border-inline:3px solid currentColor;margin:0;box-sizing:border-box}
+#edits .plate-cols span,#edit-plate .plate-cols span,.asset-strip .plate-cols span{align-self:stretch;display:grid;place-items:center;background:#eaf0ec;color:#263e33;padding:7px 3px;line-height:1.25;font-weight:600}
+.asset-title{margin:32px 0 16px;font:500 1.65rem/1.2 Georgia,serif;color:#17261e}
+.asset-strip+.asset-strip{margin-top:22px}
+.vehicle-assets .plate-rows{grid-template-rows:250fr 320fr}
+.person-strip .plate-cols span{padding-inline:0}
+.person-strip small{width:100%;display:grid;grid-template-columns:repeat(3,1fr);margin-top:4px;font:500 12px/1.3 system-ui;color:#526359}
+.person-strip small b{font-weight:inherit}
+.person-strip .plate-cols span{grid-template-columns:1fr}
+#edits .board,#edit-plate .board{grid-template-columns:105px minmax(0,1fr)}
+@media(max-width:760px){#edits .board,#edit-plate .board{grid-template-columns:63px minmax(0,1fr)}.scene-transport{gap:8px}.scene-transport label{font-size:12px}}
+@media(max-width:580px){.asset-strip .board{min-width:610px}}
+@media(max-width:760px){.chapter .sectitle h2{font-size:2.3rem}.chapter .sectitle>p{margin-top:10px}}
+@media(max-width:640px) and (orientation:portrait){.wall-stage{aspect-ratio:960/1056}.wall-stage .hero-copy{width:86%}.wall-stage .hero-copy .subtitle{font-size:20px}}
