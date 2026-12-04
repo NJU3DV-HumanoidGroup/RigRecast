@@ -1,4 +1,4 @@
-// One viewport budget for the whole page. Only a co-visible source/output pair shares it.
+// A co-visible camera input and output can autoplay, each on its own clock.
 window.ViewportPlayer=(()=>{
   const items=new Map(),near=new Set(),inFlight=new WeakSet(),releaseTimers=new WeakMap();
   let active=new Set(),pinned=null,timer=0,frame=0,warm=null,warmTimer=0,lookAhead=null;
@@ -11,7 +11,7 @@ window.ViewportPlayer=(()=>{
   function unload(v){
     if(!v.hasAttribute('src'))return;
     const item=items.get(v);
-    if(item?.kind==='solo')item.resume={url:v.getAttribute('src'),time:v.currentTime};
+    if(item&&v.readyState>=1)item.resume={url:v.getAttribute('src'),time:v.currentTime};
     v.removeAttribute('src');v.preload='none';v.load();
   }
   function clearWarm(){
@@ -88,7 +88,6 @@ window.ViewportPlayer=(()=>{
     const changed=next.size!==active.size||[...next].some(v=>!active.has(v));
     const prev=active;active=next;if(next.has(warm))warm=null;else if(changed)clearWarm();
     for(const v of prev)if(!next.has(v))stop(v);
-    if(changed)document.dispatchEvent(new CustomEvent('viewport-media',{detail:[...next]}));
     for(const v of next){
       const i=items.get(v);
       if(!i.allowed()){stop(v);continue;}
@@ -121,6 +120,18 @@ window.ViewportPlayer=(()=>{
         if(saved&&saved.url===v.getAttribute('src')&&saved.time>0)v.currentTime=Math.min(saved.time,v.duration);
       });
       v.addEventListener('play',()=>{if(!active.has(v)||document.hidden)stop(v);});
+    },
+    registerNative(v,kind,attach){
+      const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+      let paused=false,manual=false;
+      this.register(v,kind,attach,()=>!paused&&(!reduce.matches||manual));
+      const claim=()=>{attach();this.focus(v);};
+      v.addEventListener('pointerdown',claim);
+      v.addEventListener('focus',claim);
+      v.addEventListener('pause',()=>{
+        if(active.has(v)&&!document.hidden&&v.readyState>=1&&v.paused&&!v.ended)paused=true;
+      });
+      v.addEventListener('play',()=>{if(active.has(v)){paused=false;manual=true;}});
     },
     lookAhead(fn){lookAhead=fn;},
     promote(v){if(warm===v)warm=null;},

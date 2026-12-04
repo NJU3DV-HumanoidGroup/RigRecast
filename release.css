@@ -24,13 +24,7 @@ main>.chapter{background:#fff;border:0}
 #scene-options button,#camera-tabs button{border:1px solid #a2b4aa;border-radius:100px;color:#214537;background:#fff;line-height:1.2;font-size:13px;font-weight:570;min-height:38px;padding:8px 13px;cursor:pointer;transition:background-color .14s,border-color .14s}
 #scene-options button:hover,#camera-tabs button:hover{background:#edf4ef;border-color:#527765}
 #scene-options button[aria-pressed=true],#camera-tabs button[aria-pressed=true]{background:#214e3c;color:white;border-color:#214e3c}
-#scene-options button:focus-visible,#camera-tabs button:focus-visible,.scene-transport :focus-visible{outline:3px solid #c66d30;outline-offset:2px}
-.scene-transport{display:flex;gap:12px;align-items:center;margin:0 0 19px;padding:8px 12px;background:#f4f7f4;border-block:1px solid #d1ddd4;color:#203d30;font:600 13px/1.3 system-ui}
-.scene-transport input{accent-color:#246446;min-width:40px;flex:1}
-.scene-transport output{font:12px/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
-#scene-play{cursor:pointer;inline-size:36px;block-size:36px;border:0;border-radius:50%;background:#214e3c;display:grid;place-items:center;color:white;flex:none}
-#scene-play span{width:0;height:0;border-block:6px solid transparent;border-left:10px solid currentColor;margin-left:2px}
-#scene-play[data-playing=true] span{width:9px;height:13px;border:0;border-inline:3px solid currentColor;margin:0;box-sizing:border-box}
+#scene-options button:focus-visible,#camera-tabs button:focus-visible,#cameras video:focus-visible{outline:3px solid #c66d30;outline-offset:2px}
 #edits .plate-cols span,#edit-plate .plate-cols span,.asset-strip .plate-cols span{align-self:stretch;display:grid;place-items:center;background:#eaf0ec;color:#263e33;padding:7px 3px;line-height:1.25;font-weight:600}
 .asset-title{margin:32px 0 16px;font:500 1.65rem/1.2 Georgia,serif;color:#17261e}
 .asset-strip+.asset-strip{margin-top:22px}
@@ -40,7 +34,7 @@ main>.chapter{background:#fff;border:0}
 .person-strip small b{font-weight:inherit}
 .person-strip .plate-cols span{grid-template-columns:1fr}
 #edits .board,#edit-plate .board{grid-template-columns:105px minmax(0,1fr)}
-@media(max-width:760px){#edits .board,#edit-plate .board{grid-template-columns:63px minmax(0,1fr)}.scene-transport{gap:8px}.scene-transport label{font-size:12px}}
+@media(max-width:760px){#edits .board,#edit-plate .board{grid-template-columns:63px minmax(0,1fr)}}
 @media(max-width:580px){.asset-strip .board{min-width:610px}}
 @media(max-width:760px){.chapter .sectitle h2{font-size:2.3rem}.chapter .sectitle>p{margin-top:10px}}
 @media(max-width:640px) and (orientation:portrait){.wall-stage{aspect-ratio:960/1056}.wall-stage .hero-copy{width:86%}.wall-stage .hero-copy .subtitle{font-size:20px}}

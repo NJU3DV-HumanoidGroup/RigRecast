@@ -23,9 +23,9 @@ let heroVideo=$('#hero-video'),nextWall=null;
 const heroOrder=archive.order;
 function tabs(container,items,fn,attr){for(const [key,label] of items){const b=text('button',label);b.type='button';b.dataset[attr]=key;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>fn(key));$(container).append(b);}}
 function pressed(attr,key){document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(key))));}
-function load(video,key,time=0){const m=media[key];video.pause();video.poster=m.poster;video.src=m.video;
+function load(video,key){const m=media[key];video.pause();video.poster=m.poster;video.src=m.video;
   video.style.aspectRatio=m.width&&m.height?`${m.width}/${m.height}`:(key==='drift_grid'?'2.72':'1.76');
-  video.onloadedmetadata=()=>{video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;if(time>0)video.currentTime=Math.min(time,12);};video.load();}
+  video.onloadedmetadata=()=>{video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;};video.load();}
 const groups={
   car:{label:'Car cameras',title:'One observed drive. Six recovered cameras.',description:'One cam0 video supplies appearance. Calibrated target cameras recover the surrounding views, including front telephoto and rear.',items:[['rig','car_grid','Calibrated car cameras']],mosaic:true},
   yaw:{label:'Free headings',title:'Beyond the installed cameras.',description:'Seven virtual headings share the original moving center. Front telephoto retains its own calibration; the central image is the observed cam0 video.',items:[['yaw','yaw_grid','Virtual headings + telephoto + input']],mosaic:true},
@@ -36,9 +36,7 @@ const groups={
   fancy:{label:'Complex trajectories',title:'A camera does not have to stay still.',description:'Height, heading and lateral offset evolve over the same observed drive.',items:[['drone','drone_8m_lookdown','Drone · rise 8 m + look down'],['lane','lane_change_return','Lane change + return'],['sweep','head_sweep','Look left + right · ±60°'],['drift','drift0','Front camera · leftward rig drift'],['turn','uturn_180','Turn to face backward · 180°'],['spin','yaw_0_to_360','Continuous camera turn · 360°']]}
 };
 const gallery=[],reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const master=$('#input-video'),scrub=$('#scene-time'),playButton=$('#scene-play');
-let wantPlay=!reducedMotion,active=new Set(),clock=null,sceneTime=0,interactive=false;
-const sources=new WeakMap();
+const inputVideo=$('#input-video');
 const posters=new IntersectionObserver(entries=>{
   for(const e of entries)if(e.isIntersecting){
     const v=e.target;
@@ -46,61 +44,11 @@ const posters=new IntersectionObserver(entries=>{
     posters.unobserve(v);
   }
 },{rootMargin:'100px'});
-function transport(){
-  const t=Math.min(12,Math.max(0,sceneTime));
-  scrub.value=String(t);
-  $('#scene-clock').value=t.toFixed(1)+' / 12.0 s';
-  scrub.setAttribute('aria-valuetext',t.toFixed(1)+' seconds');
-  playButton.dataset.playing=String(wantPlay);
-  const label=wantPlay?'Pause linked videos':'Play linked videos';
-  playButton.setAttribute('aria-label',label);playButton.title=label;
-}
-function align(v,hard=false){
-  if(v.readyState<1||(!hard&&v.seeking))return;
-  const t=Math.min(sceneTime,Math.max(0,v.duration-.015));
-  if(!Number.isFinite(t))return;
-  const drift=t-v.currentTime;
-  if(hard||Math.abs(drift)>.55){
-    if(!hard&&(v.readyState<3||!Array.from({length:v.buffered.length},(_,i)=>v.buffered.start(i)<=t&&t<v.buffered.end(i)).some(Boolean)))return;
-    v.playbackRate=1;if(Math.abs(drift)>.025)v.currentTime=t;
-  }else v.playbackRate=Math.abs(drift)>.09?(drift>0?1.04:.96):1;
-}
-function sync(v){
-  if(v!==clock||v.seeking||v.readyState<2)return;
-  sceneTime=v.currentTime;
-  for(const other of active)if(other!==clock)align(other);
-  transport();
-}
-function toggle(v){
-  interactive=true;wantPlay=!wantPlay||Boolean(v&&!active.has(v));
-  if(v)ViewportPlayer.focus(v);else ViewportPlayer.refresh();transport();
-}
-playButton.onclick=()=>toggle(null);master.onclick=()=>toggle(master);
-scrub.addEventListener('input',()=>{interactive=true;sceneTime=Number(scrub.value);for(const v of active){if(!v.hasAttribute('src')){sources.get(v)();v.load();}align(v,true);}transport();});
-function linkVideo(v,kind,attach){
-  sources.set(v,attach);
-  v.addEventListener('loadedmetadata',()=>{if(active.has(v))align(v,true);});
-  for(const ev of ['timeupdate','seeked'])v.addEventListener(ev,()=>sync(v));
-  ViewportPlayer.register(v,kind,attach,()=>wantPlay);
-}
-linkVideo(master,'input',()=>{if(!master.hasAttribute('src'))master.src=master.dataset.movie;});
-document.addEventListener('viewport-media',e=>{
-  if(clock&&clock.readyState>=2&&!clock.seeking)sceneTime=clock.currentTime;
-  const previous=active;
-  active=new Set(e.detail.filter(v=>v===master||v.closest('.camera-family')));
-  clock=active.has(clock)?clock:active.values().next().value||null;
-  if(clock)clock.playbackRate=1;
-  for(const v of active)if(!previous.has(v)){
-    if(interactive&&!wantPlay&&!v.hasAttribute('src')){sources.get(v)();v.load();}
-    align(v,true);
-  }
-  transport();
-});
+ViewportPlayer.registerNative(inputVideo,'input',()=>{if(!inputVideo.hasAttribute('src'))inputVideo.src=inputVideo.dataset.movie;});
 function drawClip(item){const time=item.video.readyState>=2?item.video.currentTime:0;
   if(item.mosaic){for(const mini of item.minis){const kind=mini.key.startsWith('yaw_')?'yaw':mini.key.startsWith('truck')?'truck':mini.key.startsWith('drift')?'drift':'rig';
     RecamSketch.drawMini(mini.canvas,kind,time,{...media[mini.key],input:mini.key==='source'});
   }}else item.readout.textContent=RecamSketch.draw(item.canvas,cases[item.family]?.kind||item.family,time,{...media[item.key],...(item.key.startsWith('shift2p5_')?{lateral:item.key.endsWith('left')?2.5:-2.5}:{}),all:false});
-  if(item.source&&item.source.readyState>=2&&Math.abs(item.source.currentTime-time)>.15)item.source.currentTime=time;
 }
 function ensureClip(item){if(!item.video.hasAttribute('src')&&media[item.key])load(item.video,item.key);}
 function resetVideo(v){if(v.hasAttribute('src')){v.pause();v.removeAttribute('src');v.load();}}
@@ -115,7 +63,7 @@ function buildGallery(){
       const canvas=document.createElement('canvas');canvas.width=320;canvas.height=380;canvas.setAttribute('aria-label',label+' camera request');
       const readout=text('p','');readout.className='clip-readout';sketch.append(canvas,readout);
       const figure=document.createElement('figure');figure.className='clip-result';
-      const video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';video.onclick=()=>toggle(video);
+      const video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';video.controls=true;
       video.style.aspectRatio=media[key]?`${media[key].width}/${media[key].height}`:'704/480';video.setAttribute('aria-label',label+' refined video');
       const caption=document.createElement('figcaption');caption.append(text('h4',label));
       const detail=text('p',family==='drone'?'8 m up · 2.5 m back · down 55° by 6 s':family==='lane'?'Left 3.5 m, then return by 10.2 s':family==='turn'?'Camera heading only; not a U-shaped driving path':family==='spin'?'Center follows the original forward path':g.mosaic?'Synchronized playback · independently refined views':'');caption.append(detail);
@@ -129,10 +77,9 @@ function buildGallery(){
           cell.append(mini,text('span',label));labels.append(cell);minis.push({canvas:mini,key:media[key].keys[i]});
         });frame.append(labels);}
       if(!g.mosaic)sketch.prepend(caption);figure.append(frame);if(!g.mosaic)card.append(sketch);card.append(figure);grid.append(card);
-      let source=null;
-      const item={section,family,key,video,canvas,readout,source,pending,minis,mosaic:!!g.mosaic,loaded:false,visible:false,userPaused:false,managedPause:false};gallery.push(item);
-      for(const event of ['seeked','timeupdate','loadeddata'])video.addEventListener(event,()=>{if(active.has(video))drawClip(item);});
-      linkVideo(video,'output',()=>ensureClip(item));drawClip(item);
+      const item={section,family,key,video,canvas,readout,pending,minis,mosaic:!!g.mosaic};gallery.push(item);
+      for(const event of ['seeked','timeupdate','loadeddata'])video.addEventListener(event,()=>{if(ViewportPlayer.active(video))drawClip(item);});
+      ViewportPlayer.registerNative(video,'output',()=>ensureClip(item));drawClip(item);
     }
     if(g.grid){const a=text('a','Open six-camera grid ↗');a.href=media[g.grid].video;a.className='family-link';section.append(a);}
     $('#camera-gallery').append(section);
@@ -145,14 +92,13 @@ function selectScene(key){
   pressed('scene',key);$('#scene-name').textContent=archive.scenes[key].label;
   $('#input-scene-name').textContent=archive.scenes[key].label;
   const inputMedia=window.RECAM_INPUT_GT?.[key]||media.source;
-  sceneTime=0;resetVideo(master);master.dataset.movie=inputMedia.video;master.poster=inputMedia.poster;
+  resetVideo(inputVideo);inputVideo.dataset.movie=inputMedia.video;inputVideo.poster=inputMedia.poster;
   $('#scene-count').textContent=`${archive.order.indexOf(key)+1} / ${archive.order.length}`;
-  for(const item of gallery){resetVideo(item.video);item.loaded=false;
+  for(const item of gallery){resetVideo(item.video);
     item.video.hidden=!media[item.key];item.pending.hidden=!!media[item.key];item.video.removeAttribute('poster');item.video.dataset.poster=media[item.key]?.poster||'';posters.observe(item.video);
     item.video.closest('.clip').hidden=!media[item.key];
-    if(item.source){item.source.src=media.source.video;item.source.poster=media.source.poster;}
     drawClip(item);
-  }transport();ViewportPlayer.scrollChanged();
+  }ViewportPlayer.scrollChanged();
 }
 tabs('#camera-tabs',[['drift',groups.drift.label],...Object.entries(groups).filter(([k])=>k!=='drift').map(([k,c])=>[k,c.label]),['all','All views']],selectCase,'case');
 let heroPaused=reducedMotion;

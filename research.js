@@ -21,16 +21,9 @@
   document.querySelectorAll("[data-table]").forEach(b=>b.onclick=()=>{
     document.querySelectorAll("[data-table]").forEach(x=>{const active=x===b;x.setAttribute("aria-pressed",active);q("#"+x.dataset.table).hidden=!active;});
   });
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   for(const v of document.querySelectorAll("[data-film]")){
-    let paused=false,manual=false;
     const attach=()=>{if(!v.hasAttribute("src"))v.src=v.dataset.film;};
-    ViewportPlayer.register(v,'solo',attach,()=>!paused&&(!reduce.matches||manual));
-    function claim(){attach();ViewportPlayer.focus(v);}
-    v.addEventListener("pointerdown",claim);
-    v.addEventListener("focus",claim);
-    v.addEventListener("pause",()=>{if(ViewportPlayer.active(v)&&!document.hidden&&v.paused&&!v.ended)paused=true;});
-    v.addEventListener("play",()=>{if(ViewportPlayer.active(v)){paused=false;manual=true;}});
+    ViewportPlayer.registerNative(v,'solo',attach);
   }
   for(const b of document.querySelectorAll("[data-detail]")){
     b.onclick=()=>{const active=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(active));b.closest(".plate").classList.toggle("detail",active);};
